@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "sentinel": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/../mcp.js", "--copilot"]
+    }
+  }
+}

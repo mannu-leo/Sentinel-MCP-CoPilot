@@ -1,0 +1,51 @@
+*.sqlite*
+.env
+node_modules/
+__pycache__/
+
+sandbox/*
+!sandbox/brief.txt
+
+/copilot/.mcp.json
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Gmail and OAuth credentials
+credentials*.json
+token*.json
+client_secret*.json
+*oauth*.json
+*gmail*.json
+secrets/
+.credentials/
+
+# Local databases
+*.sqlite*
+*.db
+*.db-*
+
+# Personal workspace
+sandbox/*
+!sandbox/brief.txt
+
+# Backup and upgrade scripts
+*.bak
+upgrade.cjs
+gmail-update.cjs
+
+# Logs and cache
+*.log
+__pycache__/
+*.pyc
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Local MCP configuration
+/copilot/.mcp.json

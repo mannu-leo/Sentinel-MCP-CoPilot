@@ -1,0 +1,57 @@
+const {test,after}=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const {join}=require('node:path')
+const base=fs.mkdtempSync(join(require('node:os').tmpdir(),'sentinel-'))
+const dir=join(base,'sandbox')
+fs.mkdirSync(dir)
+process.env.SENTINEL_FILES=dir
+process.env.SENTINEL_DB=':memory:'
+const {call,review}=require('./gateway')
+after(()=>fs.rmSync(base,{recursive:true,force:true}))
+const file='demo.txt', path=join(dir,file)
+const request=(tool,content)=>call(tool,content===undefined?{file}:{file,content}).requestId
+test('create waits and status changes',()=>{
+  const requestId=request('create_file','one')
+  assert.equal(fs.existsSync(path),false)
+  assert.equal(call('request_status',{requestId}).data.status,'PENDING')
+  review([requestId],true)
+  assert.equal(call('request_status',{requestId}).data.status,'APPROVED')
+  assert.equal(call('read_file',{file}).data,'one')
+})
+test('create never replaces an existing file',()=>assert.equal(call('create_file',{file,content:'bad'}).status,'BLOCK'))
+test('reject leaves bytes unchanged',()=>{
+  review([request('edit_file','two')],false)
+  assert.equal(fs.readFileSync(path,'utf8'),'one')
+})
+test('changed file cannot be overwritten',()=>{
+  const id=request('edit_file','two')
+  fs.writeFileSync(path,'other')
+  assert.throws(()=>review([id],true))
+  assert.equal(fs.readFileSync(path,'utf8'),'other')
+})
+test('edit then remove with recovery',()=>{
+  review([request('edit_file','updated')],true)
+  assert.deepEqual(call('list_files').data,[file])
+  const id=request('delete_file')
+  assert.equal(fs.readFileSync(path,'utf8'),'updated')
+  review([id],true)
+  assert.equal(fs.existsSync(path),false)
+  assert.deepEqual(call('list_files').data,[])
+  assert.equal(fs.readFileSync(join(dir,fs.readdirSync(dir)[0]),'utf8'),'updated')
+})
+test('invalid names and excessive content blocked',()=>{
+  for(const f of ['../note.txt','x/y.txt','CON.txt','test.js','.env','a.txt:stream'])
+    assert.equal(call('create_file',{file:f,content:'a'}).status,'BLOCK')
+  assert.equal(call('create_file',{file,content:'a'.repeat(4001)}).status,'BLOCK')
+})
+test('linked content unavailable',()=>{
+  fs.writeFileSync(join(base,'private.txt'),'private')
+  fs.linkSync(join(base,'private.txt'),path)
+  assert.equal(call('read_file',{file}).status,'BLOCK')
+})
+test('no multi-file approvals',()=>{
+  const ids=['a.md','b.md'].map(f=>call('create_file',{file:f,content:'a'}).requestId)
+  assert.throws(()=>review(ids,true))
+  assert.deepEqual(call('list_files').data,[])
+})

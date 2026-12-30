@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SentinelMCP · Operations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#15253b;font:14px Arial,sans-serif}
+.wrap{max-width:1216px;margin:auto;padding:0 32px}
+header{background:white;border-bottom:1px solid #dce3ed}header .wrap,nav,.line,.brand,.actions{display:flex;align-items:center;gap:12px}
+header .wrap{height:76px;gap:54px}.brand{font-size:21px;font-weight:750;letter-spacing:-1px;gap:9px}.brand span{color:#087b70}
+nav{height:100%;gap:26px}button,input,select{font:inherit}button,select{border:1px solid #d9e1eb;background:white;color:#293d56;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
+button:hover{background:#edf3f7}button:disabled{opacity:.5;cursor:wait}nav button{height:100%;border:0;border-radius:0;border-bottom:3px solid transparent;padding:3px 1px 0;color:#607187}nav .on{color:#007468;border-color:#008c7d}
+.right{margin-left:auto}.avatar,.icon{display:grid;place-items:center;background:#e9eef6;color:#324865;width:36px;height:36px;border-radius:50%;font-weight:bold;flex-shrink:0}
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#101e35 28%,#123a4b);border-radius:18px;color:white;padding:30px 34px;margin:28px 0 20px}
+.hero svg{position:absolute;right:0;top:0;height:100%;width:48%;pointer-events:none}
+h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1.2px;margin:12px 0 7px}h2{font-size:18px;letter-spacing:-.55px}
+p,small,.muted{color:#64758a;line-height:1.55}small{font-size:12px}.hero p{color:#c6d6e5;margin-bottom:21px}
+.label{font-size:11px;letter-spacing:1.5px;font-weight:700;color:#77e3d1;text-transform:uppercase}
+.dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;margin-right:7px}
+.primary{background:#75ecd2;border-color:transparent;color:#0b302f;padding:11px 19px}.primary:hover{background:#a2f7e3}
+.stats,.columns{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:20px}
+.panel,.stat,dialog{background:white;border:1px solid #dfe5ed;border-radius:15px;box-shadow:0 2px 4px #243c5d04}
+.stat{padding:19px 22px}.stat strong{font-size:32px;letter-spacing:-1px}.stat p{font-weight:600;font-size:13px;margin-bottom:9px}
+.columns{grid-template-columns:1.65fr 1fr;align-items:start}.panel{overflow:hidden;min-width:0}.head{padding:21px 23px;border-bottom:1px solid #e7ebf0}
+.line{justify-content:space-between}.item{padding:18px 22px;border-bottom:1px solid #e7ebf0;overflow-wrap:anywhere}.item:last-child{border:0}
+.icon{border-radius:10px;background:#eaf0ff;color:#476ac7}.icon svg{width:20px;height:20px}
+.title{font-size:15px;font-weight:650;margin-bottom:4px}.grow{flex:1;min-width:0}
+.tag{display:inline-block;font-size:11px;line-height:1.4;letter-spacing:.2px;color:#486084;background:#eff3fa;padding:4px 9px;border-radius:6px;font-weight:700;white-space:nowrap}
+.ALLOW,.APPROVED{color:#007563;background:#def7ef}.BLOCK,.REJECTED{color:#b1384b;background:#ffebef}.REVIEW,.PENDING{color:#995608;background:#fff1d6}
+.dark{background:#172d45;color:white;border-color:#172d45}.dark:hover{background:#294763}.link{color:#00796e;border:0;padding:6px;background:none}
+.detail{background:#f5f7fa;padding:13px;border-radius:9px;margin:13px 0 0;font:13px/1.6 monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+dialog{color:inherit;width:min(540px,94%);padding:23px;max-height:85vh}dialog::backdrop{background:#0e1e3588}label{display:block;margin:12px 0;cursor:pointer}input{accent-color:teal}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#122d43;color:white;border-radius:10px;padding:16px;z-index:4}
+.empty{text-align:center;padding:42px 18px}.empty p{margin:9px auto;max-width:320px}footer{padding:5px 0 32px}
+@media(max-width:860px){.wrap{padding:0 15px}.columns{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:10px}header .wrap{flex-wrap:wrap;height:auto;gap:10px;padding-top:14px}nav{order:3;width:100%;height:44px;justify-content:space-between;gap:4px}.hero svg{opacity:.3;width:35%}.hero{padding:22px;margin-top:16px}.hero p{max-width:80%}.item,.head,.stat{padding:15px}.stat strong{font-size:26px}.stat .icon{display:none}h1{font-size:26px}.tag{font-size:10px}.line{gap:8px}.item .icon{display:none}.title{font-size:14px}.head{flex-wrap:wrap}nav button{font-size:12px}}
+[hidden]{display:none!important}
+nav{gap:18px;overflow-x:auto}nav button{flex-shrink:0}
+header .wrap{gap:24px}
+#chat{max-height:440px;overflow:auto}
+#chat p{white-space:pre-wrap;margin:9px 0;color:#26455b}
+textarea{width:100%;resize:vertical;padding:13px;font:15px/1.5 Arial;border:1px solid #bccad7;border-radius:10px;margin-bottom:10px}
+#examples button{display:block;text-align:left;margin-top:10px;width:100%;line-height:1.5}
+summary{cursor:pointer;color:#00756b;font:12px monospace;margin-top:12px}
+.READY{background:#def7ef;color:#007563}.OFFLINE{background:#ffebef;color:#b1384b}
+@media(max-width:1000px){header .wrap{flex-wrap:wrap;height:auto;gap:8px;padding-top:12px}nav{order:3;width:100%;height:46px}.avatar{display:none}}
+@media(max-width:560px){.hero button{margin:3px 0;padding:8px}.hero svg{display:none}nav{gap:14px}.hero p{max-width:100%}}
+#chat{max-height:clamp(360px,55vh,680px)}
+.turn{line-height:1.55}
+.bubble{width:fit-content;max-width:88%;margin:0 0 16px auto;background:#16374a;color:white;padding:10px 15px;border-radius:15px 15px 3px 15px;white-space:pre-wrap}
+.author{font-weight:700;color:#067569;display:block;margin-bottom:6px}
+.proposal{background:#f7fafc;border:1px solid #dce5eb;border-radius:13px;padding:15px;margin:8px 0}
+.proposal .line{flex-wrap:wrap;margin-bottom:10px}
+.paper{max-height:230px;overflow:auto;background:white;white-space:pre-wrap;overflow-wrap:anywhere;padding:11px;border:1px solid #dfe6ed;border-radius:8px;margin:4px 0 11px;font:13px/1.55 monospace}
+.result{padding:8px 0;border-bottom:1px solid #edf1f5}
+.result b{color:#077565;font-size:12px}
+#chat .success{color:#077565;font-weight:bold}
+#chat .danger{color:#a33144}
+.remove,.remove:hover{background:#a33144;color:white}
+.turn summary{font:600 12px Arial}
+#progress{overflow-wrap:anywhere;max-width:70%}
+@media(max-width:1100px){header .wrap{height:auto;flex-wrap:wrap;gap:8px;padding-top:12px}nav{order:3;width:100%;height:46px}}
+#utilities{margin-bottom:22px}#utilities input{display:block;width:100%;margin:7px 0;padding:11px;border:1px solid #bccad7;border-radius:8px;font-size:15px}#utilities input[type=time]{width:auto}
+#utilities p{margin:12px 0}#utilities .actions{margin-top:9px;flex-wrap:wrap}
+#due{padding:12px;border-radius:12px;background:#fff2d7;color:#805315;margin:0 0 16px;overflow-wrap:anywhere}
+.Due{background:#fff1d6;color:#995608}.Done{background:#def7ef;color:#007563}
+#mailResult{color:#006a61;font-weight:700}#utilities label{font-weight:600}
+@media(min-width:1101px){nav{gap:12px}header .wrap{gap:16px}}
+</style>
+<header><div class="wrap"><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36"><path fill="#102944" d="M16 0L31 6V16Q30 29 16 36Q2 29 1 16V6Z"/><path fill="none" stroke="#71ebd4" stroke-width="3" d="M8 17l6 6 10-12"/></svg><div>Sentinel<span>MCP</span></div></div>
+<nav></nav><div class="actions right"><span id="online" class="tag">Connecting</span><div class="avatar" title="Local operator">OP</div></div></div></header>
+<main class="wrap">
+<section class="hero">
+<svg viewBox="0 0 500 210" aria-hidden="true"><defs>
+<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#72dacf" opacity=".24"/></pattern>
+<radialGradient id="glow"><stop stop-color="#36d6ba" stop-opacity=".35"/><stop offset="1" stop-color="#36d6ba" stop-opacity="0"/></radialGradient>
+<g id="wire" stroke="#51cbbd" fill="none"><path opacity=".52" d="M0 104H180M44 53H126L165 92H193M91 154H131L168 117H193M116 5L183 72H212M135 194L195 134H214"/><g fill="#8fffe6"><circle cx="44" cy="53" r="3"/><circle cx="91" cy="154" r="3"/><circle cx="110" cy="104" r="3"/><circle cx="135" cy="194" r="3"/></g></g></defs>
+<rect width="500" height="210" fill="url(#grid)"/><circle cx="250" cy="105" r="159" fill="url(#glow)"/><use href="#wire"/><use href="#wire" transform="translate(500 0) scale(-1 1)"/>
+<g fill="#10364b" stroke="#68e4cc"><circle cx="250" cy="105" r="90" fill="none" stroke-opacity=".35" stroke-dasharray="3 6"/><path stroke-opacity=".6" d="M250 23L320 51V99Q320 155 250 189Q180 155 180 99V51Z"/><path fill="#17545c" stroke-width="2" d="M250 38L307 61V99Q307 144 250 174Q193 144 193 99V61Z"/><path d="M224 104L243 123L279 85" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg>
+<div class="label">Local workspace &nbsp; / &nbsp; Operator</div><h1 id="heading">Approval center</h1><p id="sub">Review agent requests before they change your workspace.</p>
+<button class="primary" onclick="go(4)">Open Playground</button> <button id="run">Scripted tickets</button> <button id="fileRun">Scripted files</button>
+</section>
+<div id="due" hidden role="status"></div>
+<section id="utilities" hidden>
+<div class="columns">
+ <div class="panel">
+  <div class="head line"><h2>Daily tasks</h2><small id="zone"></small></div>
+  <form id="schedule" class="item">
+   <label>Repeat every day<input required id="dailyTitle" maxlength="120" placeholder="Practice DSA"></label>
+   <div class="line"><input aria-label="Time" type="time" id="dailyTime" required value="19:00"><button class="dark">Review task →</button></div>
+   <p>Due tasks appear here while the dashboard is open. Completion resets at local midnight.</p>
+  </form>
+  <div id="today"></div>
+ </div>
+ <div class="panel">
+  <div class="head line"><h2>Website reader</h2></div>
+  <form class="item" id="reader">
+   <label>Public HTTPS page<input type="url" id="address" required maxlength="1500" placeholder="https://en.wikipedia.org/wiki/India"></label>
+   <p>github.com and Wikipedia pages open directly. Other public hosts need one-time approval in chat. Use links without private data, query strings or redirects.</p>
+   <button class="dark">Read in chat →</button>
+   <label>Summary filename<input id="summaryFile" autocomplete="off" maxlength="51" value="summary.txt"></label>
+   <button class="primary" type="button" onclick="summaryInputs()">Summarize &amp; save</button>
+   <p>Ollama summarizes up to 6,000 characters. Review the draft in chat before saving.</p>
+  </form>
+ </div>
+</div>
+<div class="panel">
+ <div class="head line"><h2>Email priority</h2><small>Local keyword matching · No Gmail connection</small></div>
+ <form id="mail" class="item">
+  <label>Interests, separated by commas<input id="interests" required maxlength="400" value="internship, interview, scholarship, hackathon, placement"></label>
+  <label>Subject<input id="subject" required maxlength="300" placeholder="Summer internship interview"></label>
+  <label>Email text<textarea id="mailBody" required maxlength="16000" rows="4" placeholder="Paste the message here"></textarea></label>
+  <div class="line"><button class="dark">Classify email</button><button type="button" id="clearMail">Clear message</button></div>
+  <p id="mailResult" role="status"></p>
+  <small>Subject matches, multiple topics or a matching urgent message count as Important. Only the interests are saved in this browser.</small>
+ </form>
+</div>
+</section>
+<section id="play" class="columns" hidden>
+ <div class="panel">
+  <div class="head line"><h2>Conversation</h2><button onclick="clearChat()">New chat</button></div>
+  <div id="chat" aria-live="polite"></div>
+  <form class="item" id="prompt">
+   <textarea id="task" required maxlength="2000" aria-label="Task" placeholder="Ask the agent to read tickets or draft a file…" rows="3"></textarea>
+   <div class="line"><small id="progress">Changes require review.</small><button class="dark" id="submit">Send task ↗</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="head line"><h2>Local model</h2><button onclick="checkModel()">Check again</button></div>
+  <div class="item" id="model">Checking Ollama…</div>
+  <div class="item"><h2>Try a task</h2><div id="examples"></div></div>
+  <div class="item"><small>Each task runs independently. Inspect tool results and exact changes before approving. Pending requests expire after 15 minutes.</small></div>
+ </div>
+</section>
+<div id="content"></div><footer><small>SentinelMCP &nbsp; / &nbsp; Local demo · SQLite &nbsp; / &nbsp; Agent transport · stdio</small></footer></main>
+<dialog></dialog><div hidden id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s)
+const key=location.hash.slice(1)||sessionStorage.key
+if(key)sessionStorage.key=key
+history.replaceState(null,'','/')
+let data,page=6,filter='All',timer
+const names={fetch_web:'Read website',schedule_daily:'Schedule daily task',list_tasks:'List daily tasks',complete_task:'Complete for today',remove_task:'Remove daily task',classify_email:'Classify email',list_files:'List files',read_file:'Read file',create_file:'Create file',edit_file:'Edit file',delete_file:'Delete file',request_status:'Check request',list_tickets:'Read tickets',list_notes:'Read notes',delete_ticket:'Delete ticket',set_status:'Update ticket status',add_note:'Publish note',invalid_request:'Invalid request'}
+const tabs=['Overview','Activity','Policies','Workspace','Playground','Approvals','Assistant','Tools']
+const escapeText=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const icon=(i,c='')=>'<span class="icon '+c+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+[
+'M2 12h5l3-8 4 16 3-8h5','M4 12l5 5L20 6','M12 7v5l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0','M5 5l14 14M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0','M4 4h16v16H4zM8 9h8M8 14h5','M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h3'][i]+'"/></svg></span>'
+const tag=v=>'<span class="tag '+v+'">'+v+'</span>'
+function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,4500)}
+async function api(path,body){
+ const r=await fetch('/'+path,{headers:{Authorization:'Bearer '+key},method:body?'POST':'GET',body:body&&JSON.stringify(body)})
+ const result=await r.json()
+ if(!r.ok)throw Error(result)
+ return result
+}
+function go(n){page=n;render();if(n===4||n===6)checkModel()}
+const head=(title,extra='')=>'<div class="head line"><h2>'+title+'</h2>'+extra+'</div>'
+function detail(r,expanded=false){
+ if(r.tool.endsWith('_file')){
+  const a=JSON.parse(r.args)
+  const name=escapeText(a.file)
+  if(!expanded)return name
+  const part=(title,text)=>'<div style="font:600 12px Arial;margin:12px 0 5px">'+title+'</div><div style="max-height:180px;overflow:auto;background:white;padding:9px;border-radius:6px">'+escapeText(text||'(empty file)')+'</div>'
+  return '<b>'+name+'</b>'+(r.original!==null?part('Before',r.original):'')+
+   (r.tool==='delete_file'?'<p>Move to hidden recovery copy</p>':part('After',a.content))
+ }
+ const a=JSON.parse(r.args)
+ if(r.tool==='set_status'){
+  const ticket=data.tickets.find(t=>t.id===a.id)
+  return '#'+a.id+' '+ticket.title+' → '+a.state+(r.status==='PENDING'&&ticket.rev!==r.rev?' (stale)':'')
+ }
+ return escapeText(a.body||r.args)
+}
+function log(r,full=false){
+ return '<div class="item"><div class="line"><div class="grow"><div class="title">'+names[r.tool]+'</div><small>#'+r.id+' · '+new Date(r.created).toLocaleTimeString()+' · '+escapeText(r.source||'Local')+'</small></div>'+tag(r.status)+(r.tool==='fetch_web'&&['ALLOW','APPROVED'].includes(r.status)?'<button onclick="viewPage('+r.id+')">View text</button>':'')+'</div>'+
+ (full?'<div class="detail">'+r.tool+' '+escapeText(r.args)+'</div><small>'+escapeText(r.reason)+' · Initial decision '+r.decision+' · Policy score '+r.score+(r.resolved?' · Resolved '+new Date(r.resolved).toLocaleString():'')+'</small>':'')+'</div>'
+}
+function render(){
+ if(!data)return
+ $('nav').innerHTML=[6,7,0,5,3,1,2,4].map(i=>'<button class="'+(page===i?'on':'')+'" onclick="go('+i+')">'+tabs[i]+'</button>').join('')
+ $('#heading').textContent=['Approval center','Activity log','Tool policies','Local workspace','Agent Playground','Approval queue','AI Assistant','Daily tools'][page]
+ $('#sub').textContent=['Review agent requests before they change your workspace.','Inspect the arguments and outcome of each tool call.','Rules applied to every agent request.','View files, tickets and approved notes.','Send a task to Ollama and inspect each MCP call.','Review changes within 15 minutes of submission.','Ask about your workspace and review changes right here.','Plan your day, read public pages and sort email by interest.'][page]
+ const chatPage=page===4||page===6
+ $('#play').hidden=!chatPage
+ $('#content').hidden=chatPage||page===7
+ $('#utilities').hidden=page!==7
+ showDaily()
+ $('.hero button').hidden=chatPage
+ $('#run').hidden=$('#fileRun').hidden=page===6||page===7
+ $('#play h2').textContent=page===6?'Chat':'Developer trace'
+ if(page===7)return
+ if(chatPage){drawChat();return}
+ const {calls,rules,tickets,notes}=data
+ const pending=calls.filter(r=>r.status==='PENDING')
+ const groups=Object.groupBy(pending,r=>r.tool)
+ const empty='<div class="empty"><h2>No pending requests</h2><p>Choose a demo above or call a tool from VS Code.</p></div>'
+ const count=k=>calls.filter(r=>r.status===k).length
+ const stats='<div class="stats">'+['Total calls','Auto-allowed','Awaiting review','Blocked'].map((s,i)=>'<div class="stat"><p>'+s+'</p><div class="line"><strong>'+[calls.length,count('ALLOW'),pending.length,count('BLOCK')][i]+'</strong>'+icon(i,['','ALLOW','REVIEW','BLOCK'][i])+'</div></div>').join('')+'</div>'
+ const queue=Object.entries(groups).map(([tool,rows])=>'<div class="item"><div class="line">'+icon(tool==='add_note'?5:4)+'<div class="grow"><div class="title">'+names[tool]+'</div><small>'+rows.length+' pending · '+tool+'</small></div><button class="dark" onclick="inspect(\''+tool+'\')">Review →</button></div><div class="detail">'+rows.slice(0,2).map(detail).join('<br>')+(rows.length>2?'<br>+ '+(rows.length-2)+' more':'')+'</div></div>').join('')
+ const directory='<section class="panel" style="margin-bottom:18px">'+head('Sandbox files',tag('Local'))+
+ (data.files===null?'<p class="empty">Folder unavailable</p>':data.files.map(x=>'<div class="item line"><code>'+escapeText(x)+'</code><small>Text file</small></div>').join('')||'<p class="empty">No text files</p>')+'</section>'
+ const filtered=calls.filter(r=>filter==='All'||r.status===filter)
+ $('#content').innerHTML=[
+ stats+'<div class="columns"><section class="panel">'+head('Review queue',tag(Object.keys(groups).length+' groups'))+(queue||empty)+'</section><section class="panel">'+head('Recent activity','<button class="link" onclick="go(1)">View all →</button>')+(calls.slice(0,5).map(r=>log(r)).join('')||'<p class="empty">Waiting for the first tool call.</p>')+'</section></div>',
+ '<section class="panel">'+head(filtered.length+' calls','<select aria-label="Filter activity" onchange="filter=this.value;render()">'+['All','ALLOW','PENDING','BLOCK','APPROVED','REJECTED','EXPIRED'].map(x=>'<option '+(filter===x?'selected':'')+'>'+x+'</option>').join('')+'</select>')+filtered.map(r=>log(r,true)).join('')+'</section>',
+ '<section class="panel">'+head('Active rules')+Object.entries(rules).map(([k,[v,w]])=>'<div class="item line"><div><div class="title">'+k+'</div><p>'+w+'</p></div>'+tag(v)+'</div>').join('')+'</section>',
+ directory+'<div class="columns"><section class="panel">'+head('Support tickets')+tickets.map(t=>'<div class="item line">#'+t.id+' '+t.title+tag(t.state)+'</div>').join('')+'</section><section class="panel">'+head('Latest notes')+(notes.map(n=>'<div class="item">'+escapeText(n.body)+'</div>').join('')||'<p class="empty">No approved notes yet.</p>')+'</section></div>'
+ , '', '<section class="panel">'+head('Pending requests',tag(pending.length))+(queue||empty)+'</section>'][page]
+}
+function inspect(tool,id){
+ const d=$('dialog')
+ const rows=data.calls.filter(r=>(!id||r.id===id)&&r.tool===tool&&r.status==='PENDING').slice(0,50)
+ d.innerHTML='<div class="line"><h2>'+names[tool]+'</h2><button onclick="this.closest(\'dialog\').close()">Close</button></div><p>'+escapeText(rows[0].reason)+'. Select the changes to review.</p>'+rows.map(r=>'<label class="detail"><input name="review" type="'+((tool.endsWith('_file')||['fetch_web','schedule_daily','remove_task','complete_task'].includes(tool))?'radio':'checkbox')+'" '+(id?'checked ':'')+'value="'+r.id+'"> Request '+r.id+' · '+escapeText(r.source||'Local')+' · expires '+new Date(r.created+900000).toLocaleTimeString()+'<br>'+detail(r,true)+'</label>').join('')+'<p id="error" style="color:#a33144"></p><div class="actions"><button onclick="vote(false)">Reject selected</button><button class="dark" onclick="vote(true)">Approve selected</button></div>'
+ d.showModal()
+}
+async function vote(approve){
+ const ids=[...document.querySelectorAll('dialog input:checked')].map(x=>+x.value)
+ if(!ids.length){$('#error').textContent='Select at least one request.';return}
+ try{await api('review',{ids,approve});$('dialog').close();toast(ids.length+(approve?' approved':' rejected'));await refresh()}
+ catch(e){$('#error').textContent=e.message}
+}
+async function refresh(){
+ try{
+ const next=await api('state')
+ $('#online').innerHTML='<span class="dot"></span>Gateway online';$('#online').className='tag ALLOW'
+ if(JSON.stringify(next)!==JSON.stringify(data)){data=next;render()}
+ }catch(e){$('#online').textContent='Offline';$('#online').className='tag BLOCK';toast(e.message)}
+}
+$('#run').onclick=async function(){
+ this.disabled=true;this.textContent='Running…'
+ try{await api('run',{});await refresh();go(0);toast('Demo complete · 7 tool calls')}
+ catch(e){toast(e.message)}
+ finally{this.disabled=false;this.textContent='Scripted tickets'}
+}
+$('#fileRun').onclick=async function(){
+ this.disabled=true;this.textContent='Running…'
+ try{const result=await api('files',{});await refresh();go(0);toast('File request · '+result.status)}
+ catch(e){toast(e.message)}
+ finally{this.disabled=false;this.textContent='Scripted files'}
+}
+let historyItems=[],running=false
+const examples=['Show my tasks','Schedule Practice DSA daily at 19:00','Fetch https://en.wikipedia.org/wiki/India','List all open tickets','Make a file graphic.txt','Read all tickets and create report.txt with a summary of open tickets','Read brief.txt and summarize it','Delete ticket 2']
+for(const text of examples){
+ const b=document.createElement('button')
+ b.textContent=text
+ b.onclick=()=>{$('#task').value=text;$('#task').focus()}
+ $('#examples').append(b)
+}
+async function checkModel(){
+ try{
+  const m=await api('health')
+  $('#model').innerHTML='<div class="title">'+escapeText(m.model)+'</div>'+tag(m.ready?'READY':'OFFLINE')+' '+escapeText(m.info)
+ }catch(e){$('#model').textContent=e.message}
+}
+function clearChat(){
+ if(running)return
+ historyItems=[]
+ drawChat()
+}
+const rowFor=id=>data?.calls.find(r=>r.id===id)
+const doneText=(tool,a)=>({
+ schedule_daily:'Scheduled '+a.title+' every day at '+a.time+'.',remove_task:'Removed '+a.title+'.',complete_task:'Completed '+a.title+' for today.',fetch_web:'Page fetched.',
+ create_file:'Created '+a.file+'.',edit_file:'Updated '+a.file+'.',
+ delete_file:'Removed '+a.file+' and kept a recovery copy.',
+ set_status:'Updated ticket #'+a.id+' to '+a.state+'.',add_note:'Published your note.'
+})[tool]||'Change applied.'
+function preview(title,text){
+ return '<small>'+escapeText(title)+'</small><pre class="paper">'+escapeText(text||'(empty file)')+'</pre>'
+}
+function proposal(r){
+ const a=JSON.parse(r.args)
+ const title=names[r.tool]+(a.file?' · '+a.file:'')
+ let body=''
+ if(r.tool==='fetch_web')body=preview('Allow one connection to this address',a.url)
+ if(r.tool==='schedule_daily')body=preview('Daily reminder · '+data.zone,a.time+' · '+a.title)
+ if(r.tool==='complete_task'||r.tool==='remove_task')body=preview('Task #'+a.id,a.title+(a.day?' · '+a.day:' · Remove from all future days'))
+ if(r.tool==='delete_file')body='<p class="danger">This removes the file from your workspace. A recovery copy will be kept.</p>'
+ if(r.tool==='edit_file'||r.tool==='delete_file')body+=preview('Current content',r.original)
+ if(a.content!==undefined)body+=preview(r.tool==='edit_file'?'Replace with':'File contents',a.content)
+ if(r.tool==='add_note')body+=preview('Shared note',a.body)
+ if(r.tool==='set_status'){
+  const t=data.tickets.find(x=>x.id===a.id)
+  body+='<p>#'+a.id+' · '+escapeText(t.title)+'</p><strong>'+escapeText(t.state)+' → '+escapeText(a.state)+'</strong>'
+  if(t.rev!==r.rev)body+='<p class="danger">This ticket changed. Reject and request a fresh update.</p>'
+ }
+ const disabled=running?' disabled':''
+ return '<section class="proposal"><div class="line"><strong>'+escapeText(title)+'</strong><span class="tag REVIEW">Approval required</span></div>'+
+ body+'<p><small>Expires at '+new Date(r.created+900000).toLocaleTimeString()+' · Approval applies this change and resumes the task.</small></p>'+
+ '<div class="actions"><button class="'+(r.tool==='delete_file'?'remove':'primary')+'" onclick="decideHere('+r.id+',true)"'+disabled+'>'+(r.tool==='delete_file'?'Approve deletion':'Approve')+'</button>'+
+ '<button onclick="decideHere('+r.id+',false)"'+disabled+'>Reject</button></div></section>'
+}
+function readResult(s,compact=false){
+ const d=s.data
+ if(s.name==='fetch_web'&&d){
+  const body=preview(d.url,d.text)
+  return compact?'<details><summary>Source excerpt</summary>'+body+'</details>':body+'<button type="button" onclick="saveExcerpt('+Number(s.requestId)+')">Summarize &amp; save</button>'
+ }
+ if(s.name==='list_tasks')return taskRows(d)
+ if(s.name==='read_file')return preview(s.args.file,d)
+ if(s.name==='list_tickets')return d.map(t=>'<div class="result">#'+t.id+' · '+escapeText(t.title)+' <b>'+escapeText(t.state)+'</b></div>').join('')||'No tickets found.'
+ if(s.name==='list_notes'||s.name==='list_files')return d.map(x=>'<div class="result">'+escapeText(x.body??x)+'</div>').join('')||'Nothing here yet.'
+ if(s.name==='request_status')return '<p>Request #'+s.args.requestId+' · '+escapeText(d.status)+'</p>'
+ return ''
+}
+function friendly({task,output:o}){
+ const current=rowFor(o.requestId)
+ let html='<div class="item turn"><div class="bubble">'+escapeText(task)+'</div><small class="author">Sentinel</small>'
+ for(const s of o.steps){
+  const row=rowFor(s.requestId)
+  if(s.status==='ALLOW'||(s.name==='fetch_web'&&s.data))html+=readResult(s,o.steps.length>1)
+  if(row?.status==='APPROVED'){
+   const a=JSON.parse(row.args)
+   html+='<p class="success">✓ '+escapeText(doneText(row.tool,a))+'</p>'
+   if(a.content!==undefined)html+='<details><summary>View saved content</summary>'+preview(a.file,a.content)+'</details>'
+  }
+ }
+ if(current?.status==='PENDING')html+=proposal(current)
+ else if(current?.status==='BLOCK')html+='<p class="danger">'+escapeText(current.reason)+'</p>'
+ else if(current?.status==='RUNNING')html+='<p>Reading the approved page…</p>'
+ else if(current?.status==='REJECTED')html+='<p>Request rejected. This change was cancelled.</p>'
+ else if(current?.status==='EXPIRED')html+='<p>Approval expired. Send a new request to try again.</p>'
+ else if(current?.status==='APPROVED'&&!running)html+='<p>Approved outside chat. You can finish this task in Playground.</p>'
+ else if(!current){
+  if(o.status==='BLOCK')html+='<p class="danger">Action blocked. '+escapeText(o.answer)+'</p>'
+  else if(o.status==='PENDING')html+='<p>Waiting for the approval details. Check Approvals if this persists.</p>'
+  else html+='<p>'+escapeText(o.answer)+'</p>'
+ }
+ if(o.steps.length)html+='<details><summary>Technical details</summary><pre class="detail">'+escapeText(JSON.stringify(o.steps.map(s=>({...s,status:rowFor(s.requestId)?.status||s.status})),null,2))+'</pre></details>'
+ return html+'</div>'
+}
+function drawChat(){
+ if(page!==6)return drawDeveloper()
+ $('#chat').innerHTML=historyItems.map(friendly).join('')||'<div class="empty"><h2>What can I help you with?</h2><p>Ask about your tickets or files. You’ll see a preview before any change.</p></div>'
+}
+function busy(value,message){
+ running=value
+ $('#submit').disabled=value
+ $('#progress').textContent=message||'Changes require your approval.'
+ drawChat()
+}
+async function decideHere(id,approve){
+ if(running||rowFor(id)?.status!=='PENDING')return
+ busy(true,approve?'Applying your change…':'Cancelling…')
+ try{
+  await api('review',{ids:[id],approve})
+ }catch(e){
+  await refresh()
+  busy(false,e.message)
+  return
+ }
+ await refresh()
+ if(approve){
+  running=false
+  await sendTask(id)
+ }else busy(false,'Request rejected.')
+}
+
+function drawDeveloper(){
+ $('#chat').innerHTML=historyItems.map(({task,output:o})=>{
+  let controls='',status=o.status,answer=o.answer
+  if(o.requestId){
+   const row=data.calls.find(r=>r.id===o.requestId)
+   if(row?.status==='PENDING')controls='<button class="primary" onclick="inspect(\''+row.tool+'\','+row.id+')">Review #'+row.id+'</button>'
+   else if(row){status=row.status;answer='Request #'+row.id;controls=tag(row.status)+(row.status==='APPROVED'? ' Change applied. <button onclick="sendTask('+row.id+')" '+(running?'disabled':'')+'>Continue task</button>':' No change applied.')}
+  }
+  return '<div class="item"><div class="title">'+escapeText(task)+'</div><small>'+escapeText(status)+' · '+o.ms+' ms</small><p>'+escapeText(answer)+'</p>'+controls+
+    o.steps.map(s=>'<details '+(s.data!==undefined?'open':'')+'><summary>#'+s.requestId+' · '+escapeText(s.name)+' · '+(s.requestId===o.requestId?status:s.status)+' · '+s.ms+' ms</summary><pre class="detail">'+escapeText(JSON.stringify({arguments:s.args,result:s.data,reason:s.why},null,2))+'</pre></details>').join('')+'</div>'
+ }).join('')||'<div class="empty"><h2>What should we work on?</h2><p>Choose a sample task or write your own. You can check every tool call here.</p></div>'
+}
+async function sendTask(resume){
+ if(running)return
+ const task=$('#task').value.trim()
+ if(!resume&&!task)return
+ busy(true,resume?'Change applied. Finishing your task…':'Working on your request…')
+ let failure=''
+ const context=historyItems.slice(-2).flatMap(x=>[x.task.slice(0,800),x.output.answer.slice(0,800)])
+ try{
+  const output=await api('agent',resume?{resume}:{task,context})
+  const item=resume&&historyItems.find(x=>x.output.requestId===resume)
+  if(item){item.output=output}
+  else historyItems.push({task,output})
+  if(!resume)$('#task').value=''
+  await refresh()
+ }catch(e){
+  failure=(resume?'Change approved. Could not continue. ':'')+e.message
+  toast(failure)
+ }
+ finally{
+  busy(false,failure)
+  $('#chat').scrollTop=$('#chat').scrollHeight
+ }
+}
+$('#prompt').onsubmit=e=>{e.preventDefault();sendTask()}
+
+$('#task').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!running)$('#prompt').requestSubmit()}
+})
+function taskRows(list,buttons=false){
+ return list.map(t=>'<div class="item"><div class="line"><strong>'+escapeText(t.time+' · '+t.title)+'</strong>'+tag(t.status)+'</div><small>Task #'+t.id+'</small>'+
+ (buttons?'<div class="actions">'+(t.status==='Done'?'':'<button onclick="toChat(\'Complete task '+t.id+'\')">Done today</button>')+'<button onclick="toChat(\'Remove task '+t.id+'\')">Remove</button></div>':'')+'</div>').join('')||'<p class="item">No daily tasks scheduled.</p>'
+}
+function showDaily(){
+ const list=data.daily||[]
+ $('#zone').textContent=data.zone||'Local time'
+ $('#today').innerHTML=taskRows(list,true)
+ const due=list.filter(t=>t.status==='Due')
+ $('#due').hidden=!due.length
+ $('#due').innerHTML='<button onclick="go(7)">Daily tasks</button> '+escapeText(due.map(t=>t.time+' · '+t.title).join(' / '))
+}
+function summaryInputs(){
+ const file=$('#summaryFile').value.trim()
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}\.(txt|md)$/.test(file))return toast('Enter a filename like notes.txt or notes.md')
+ const url=$('#address').value.trim()
+ if(!/^https:\/\/\S+$/i.test(url)||!$('#address').checkValidity())return toast('Enter a public HTTPS page URL.')
+ toChat('Summarize '+url+' and save as '+file)
+}
+function saveExcerpt(id){
+ const file=prompt('Save the summary in the sandbox as','summary-'+id+'.txt')
+ if(file===null)return
+ if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}\.(txt|md)$/.test(file.trim()))return toast('Choose a simple .txt or .md filename.')
+ toChat('Summarize saved page #'+id+' into '+file.trim())
+}
+function toChat(text){
+ if(running)return toast('Wait for the current task to finish.')
+ if($('#task').value.trim())return toast('Finish your draft in Assistant first.')
+ go(6)
+ $('#task').value=text
+ sendTask()
+}
+$('#schedule').onsubmit=e=>{e.preventDefault();const title=$('#dailyTitle').value.trim()
+ if(!title||/https?:\/\//i.test(title))return toast('Use a short task title without a URL.')
+ toChat('Schedule '+title+' daily at '+$('#dailyTime').value)}
+$('#reader').onsubmit=e=>{e.preventDefault();toChat('Fetch '+$('#address').value.trim())}
+try{$('#interests').value=localStorage.getItem('sentinelInterests')||$('#interests').value}catch{}
+$('#clearMail').onclick=()=>{$('#subject').value=$('#mailBody').value=$('#mailResult').textContent=''}
+$('#mail').onsubmit=async e=>{
+ e.preventDefault()
+ const interests=$('#interests').value
+ try{
+  const r=await api('classify',{interests,subject:$('#subject').value,body:$('#mailBody').value})
+  if(!r.data)throw Error(r.why)
+  const d=r.data
+  $('#mailResult').textContent=d.priority+' · '+(d.matches.length?'Matched '+d.matches.join(', '):'No matching interests')+(d.urgent?' · Time-sensitive wording':'')
+  try{localStorage.setItem('sentinelInterests',interests)}catch{}
+ }catch(err){$('#mailResult').textContent=err.message}
+}
+async function viewPage(id){
+ try{
+  const d=await api('page',{id})
+  if(!d)return toast('No saved excerpt.')
+  $('dialog').innerHTML='<button onclick="this.closest(\'dialog\').close()">Close</button>'+preview(d.url,d.text)
+  $('dialog').showModal()
+ }catch(e){toast(e.message)}
+}
+
+refresh();checkModel();setInterval(refresh,4000)
+</script></html>

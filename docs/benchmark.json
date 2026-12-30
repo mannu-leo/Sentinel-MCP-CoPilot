@@ -1,0 +1,10 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "cases": 8,
+  "calls": 800,
+  "correct": 800,
+  "unchanged": true,
+  "medianMs": 0.2596459999999752,
+  "p95Ms": 1.330032000000017
+}
