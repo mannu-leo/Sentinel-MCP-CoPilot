@@ -17,6 +17,27 @@ An AI-powered assistant that connects language models with real-world tools thro
 ![Platform](https://img.shields.io/badge/Platform-Local--First-blue)
 ![GitHub last commit](https://img.shields.io/github/last-commit/mannu-leo/Sentinel-MCP-CoPilot)
 ![GitHub repo size](https://img.shields.io/github/repo-size/mannu-leo/Sentinel-MCP-CoPilot)
+## 📸 Project Preview
+
+### Control Dashboard
+
+Monitor tool executions, approval requests and gateway activity.
+
+![Dashboard](docs/screenshots/dashboard.webp)
+
+### Human-in-the-Loop Approval
+
+Review proposed file changes before allowing the AI agent
+to execute them.
+
+![Approval](docs/screenshots/approval.webp)
+
+### AI Assistant & Task Management
+
+Interact with a locally running Llama 3.2 model and manage
+daily tasks through natural language.
+
+![Assistant](docs/screenshots/tasks.webp)
 
 [Overview](#overview) •
 [Features](#features) •
